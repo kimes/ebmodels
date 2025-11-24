@@ -21,6 +21,9 @@ public class CargoAddOn extends BaseObservable implements Parcelable {
     @Bindable
     private int count = 0, type = TYPE_BOX, size = SIZE_SMALL;
 
+    @Bindable
+    private double amount = 0d;
+
     public CargoAddOn(int type, int size) {
         this.type = type;
         this.size = size;
@@ -32,6 +35,10 @@ public class CargoAddOn extends BaseObservable implements Parcelable {
         count = ints[0];
         type = ints[1];
         size = ints[2];
+
+        double[] doubles = new double[1];
+        parcel.readDoubleArray(doubles);
+        amount = doubles[0];
     }
 
     public CargoAddOn(JSONObject object) {
@@ -39,6 +46,7 @@ public class CargoAddOn extends BaseObservable implements Parcelable {
             count = object.getInt("count");
             type = object.getInt("type");
             size = object.getInt("size");
+            amount = object.getDouble("amount");
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -50,6 +58,7 @@ public class CargoAddOn extends BaseObservable implements Parcelable {
     @Override
     public void writeToParcel(@NonNull Parcel parcel, int flags) {
         parcel.readIntArray(new int[] { count, type, size });
+        parcel.readDoubleArray(new double[] { amount });
     }
 
     public JSONObject toJSON() {
@@ -59,6 +68,7 @@ public class CargoAddOn extends BaseObservable implements Parcelable {
             object.put("count", count);
             object.put("type", type);
             object.put("size", size);
+            object.put("amount", amount);
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -71,6 +81,8 @@ public class CargoAddOn extends BaseObservable implements Parcelable {
     public int getType() { return type; }
 
     public int getSize() { return size; }
+
+    public double getAmount() { return amount; }
 
     public void setCount(int count) {
         this.count = count;
@@ -85,6 +97,11 @@ public class CargoAddOn extends BaseObservable implements Parcelable {
     public void setSize(int size) {
         this.size = size;
         notifyPropertyChanged(BR.size);
+    }
+
+    public void setAmount(double amount) {
+        this.amount = amount;
+        notifyPropertyChanged(BR.amount);
     }
 
     public static Parcelable.Creator<CargoAddOn> CREATOR = new Parcelable.Creator<CargoAddOn>() {
