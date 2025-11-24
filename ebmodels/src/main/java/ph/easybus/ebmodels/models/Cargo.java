@@ -60,6 +60,9 @@ public class Cargo extends BaseObservable implements Parcelable {
     @Bindable
     private ArrayList<CargoStatusLog> statusLogs = new ArrayList<>();
 
+    @Bindable
+    public ArrayList<CargoAddOn> addOns = new ArrayList<>();
+
     public Cargo() {}
 
     public Cargo(Parcel parcel) {
@@ -137,6 +140,10 @@ public class Cargo extends BaseObservable implements Parcelable {
         ArrayList<CargoStatusLog> c = new ArrayList<>();
         parcel.readParcelableList(c, CargoStatusLog.class.getClassLoader());
         statusLogs = c;
+
+        ArrayList<CargoAddOn> cao = new ArrayList<>();
+        parcel.readParcelableList(cao, CargoAddOn.class.getClassLoader());
+        addOns = cao;
     }
 
     public Cargo(JSONObject object) {
@@ -222,6 +229,14 @@ public class Cargo extends BaseObservable implements Parcelable {
                     statusLogs.add(new CargoStatusLog(array.getJSONObject(i)));
                 }
             }
+
+            if (object.has("add_ons")) {
+                addOns = new ArrayList<>();
+                JSONArray array = object.getJSONArray("add_ons");
+                for (int i = 0; i <  array.length(); i++) {
+                    addOns.add(new CargoAddOn(array.getJSONObject(i)));
+                }
+            }
         } catch (JSONException e) {
             e.printStackTrace();
         }
@@ -283,6 +298,14 @@ public class Cargo extends BaseObservable implements Parcelable {
                 object.put("trip_date", DateTimeUtils.toISODate(trip.getDate()));
             }
 
+            JSONArray addOnsArray = new JSONArray();
+            if (addOns != null) {
+                for (int i = 0; i < addOns.size(); i++) {
+                    addOnsArray.put(addOns.get(i).toJSON());
+                }
+            }
+            object.put("add_ons", addOnsArray);
+
             JSONArray array = new JSONArray();
             for (int i = 0; i < images.size(); i++) {
                 array.put(images.get(i));
@@ -313,6 +336,7 @@ public class Cargo extends BaseObservable implements Parcelable {
         parcel.writeParcelable(trip, flags);
         parcel.writeStringList(images);
         parcel.writeParcelableList(statusLogs, flags);
+        parcel.writeParcelableList(addOns, flags);
     }
 
     public int describeContents() { return 0; }
@@ -368,6 +392,7 @@ public class Cargo extends BaseObservable implements Parcelable {
     public Trip getTrip() { return trip; }
     public ArrayList<String> getImages() { return images; }
     public ArrayList<CargoStatusLog> getStatusLogs() { return statusLogs; }
+    public ArrayList<CargoAddOn> getAddOns() { return addOns; }
 
     public void setFixed(boolean fixed) {
         this.fixed = fixed;
@@ -607,6 +632,11 @@ public class Cargo extends BaseObservable implements Parcelable {
     public void setStatusLogs(ArrayList<CargoStatusLog> statusLogs) {
         this.statusLogs = statusLogs;
         notifyPropertyChanged(BR.statusLogs);
+    }
+
+    public void setAddOns(ArrayList<CargoAddOn> addOns) {
+        this.addOns = addOns;
+        notifyPropertyChanged(BR.addOns);
     }
 
     public static final Creator<Cargo> CREATOR = new Creator<Cargo>() {
