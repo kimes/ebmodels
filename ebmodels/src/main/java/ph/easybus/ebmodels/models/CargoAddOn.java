@@ -57,8 +57,8 @@ public class CargoAddOn extends BaseObservable implements Parcelable {
 
     @Override
     public void writeToParcel(@NonNull Parcel parcel, int flags) {
-        parcel.readIntArray(new int[] { count, type, size });
-        parcel.readDoubleArray(new double[] { amount });
+        parcel.writeIntArray(new int[] { count, type, size });
+        parcel.writeDoubleArray(new double[] { amount });
     }
 
     public JSONObject toJSON() {
