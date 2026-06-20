@@ -18,7 +18,7 @@ public class Liner implements Parcelable {
     private boolean serviceFeeEnabled = false, pencilExpirationDisability = false,
             restrictOnlineAllocations = false;
 
-    private String policies, linerName, rebookingFee = "", pencilExpiration = "";
+    private String policies, linerName, rebookingFee = "", pencilExpiration = "", systemFee = "";
 
     private Fees fees = new Fees();
 
@@ -43,12 +43,13 @@ public class Liner implements Parcelable {
         pencilExpirationDisability = booleans[3];
         restrictOnlineAllocations = booleans[4];
 
-        String[] data = new String[4];
+        String[] data = new String[5];
         parcel.readStringArray(data);
         policies = data[0];
         linerName = data[1];
         rebookingFee = data[2];
         pencilExpiration = data[3];
+        systemFee = data[4];
 
         fees = parcel.readParcelable(Fees.class.getClassLoader());
 
@@ -88,6 +89,8 @@ public class Liner implements Parcelable {
             if (object.has("rebooking_fee")) rebookingFee = object.getString("rebooking_fee");
 
             if (object.has("pencil_expiration")) pencilExpiration = object.getString("pencil_expiration");
+
+            if (object.has("system_fee")) systemFee = object.getString("system_fee");
 
             if (object.has("pencil_expiration_disability"))
                 pencilExpirationDisability = object.getBoolean("pencil_expiration_disability");
@@ -135,6 +138,7 @@ public class Liner implements Parcelable {
             object.put("booker_settings", settings);
 
             object.put("rebooking_fee", rebookingFee);
+            object.put("system_fee", systemFee);
 
             object.put("pencil_expiration_disability", pencilExpirationDisability);
             object.put("pencil_expiration", pencilExpiration);
@@ -163,7 +167,7 @@ public class Liner implements Parcelable {
     public void writeToParcel(Parcel parcel, int flags) {
         parcel.writeBooleanArray(new boolean[] { serviceFeeEnabled, paymayaEnabled,
                 gCashEnabled, pencilExpirationDisability, restrictOnlineAllocations });
-        parcel.writeStringArray(new String[] { policies, linerName, rebookingFee, pencilExpiration });
+        parcel.writeStringArray(new String[] { policies, linerName, rebookingFee, pencilExpiration, systemFee });
 
         parcel.writeParcelable(fees, flags);
 
@@ -182,6 +186,7 @@ public class Liner implements Parcelable {
     public String getPolicies() { return policies; }
     public String getLinerName() { return linerName; }
     public String getRebookingFee() { return rebookingFee; }
+    public String getSystemFee() { return systemFee; }
     public String getPencilExpiration() { return pencilExpiration; }
     public Fees getFees() { return fees; }
     public TripDisplaySetting getTripDisplay() { return tripDisplay; }
@@ -211,6 +216,7 @@ public class Liner implements Parcelable {
     public void setLinerName(String linerName) { this.linerName = linerName; }
 
     public void setRebookingFee(String rebookingFee) { this.rebookingFee = rebookingFee; }
+    public void setSystemFee(String systemFee) { this.systemFee = systemFee; }
     public void setPencilExpiration(String pencilExpiration) { this.pencilExpiration = pencilExpiration; }
 
     public static final Creator<Liner> CREATOR = new Creator<Liner>() {
