@@ -28,7 +28,7 @@ public class Cargo extends BaseObservable implements Parcelable {
     public static final int AMOUNT_TYPE_REGULAR = 0, AMOUNT_TYPE_FIXED = 1, AMOUNT_TYPE_SPECIAL = 2;
 
     @Bindable
-    private boolean fixed = false, d2d = false;
+    private boolean fixed = false, d2d = false, unclaimed = false;
 
     @Bindable
     private int id = 0, status = 0, shipmentStatus = 0, packagesCount = 0,
@@ -44,10 +44,11 @@ public class Cargo extends BaseObservable implements Parcelable {
     private String mongoId, origin, destination, description, linerName,
             senderMobile = "", receiverMobile = "", referenceNumber, paymentType = "Cash", paymentRemarks,
             shippedBy, paymentQr = "", blNumber, discountRemarks = "", sellerCode = "", cancelledBy = "",
-            office = "", fixedItem = "", cancelledRemarks = "", device = "";
+            office = "", fixedItem = "", cancelledRemarks = "", device = "", unclaimedBy = "";
 
     @Bindable
-    private Date dropOffDate = Calendar.getInstance().getTime(), cancelledDate = null;
+    private Date dropOffDate = Calendar.getInstance().getTime(), cancelledDate = null,
+            unclaimedDate = null;
 
     @Bindable
     private Name senderName = new Name(), receiverName = new Name();
@@ -66,10 +67,11 @@ public class Cargo extends BaseObservable implements Parcelable {
     public Cargo() {}
 
     public Cargo(Parcel parcel) {
-        boolean[] booleans = new boolean[2];
+        boolean[] booleans = new boolean[3];
         parcel.readBooleanArray(booleans);
         fixed = booleans[0];
         d2d = booleans[1];
+        unclaimed = booleans[2];
 
         int[] ints = new int[8];
         parcel.readIntArray(ints);
@@ -101,7 +103,7 @@ public class Cargo extends BaseObservable implements Parcelable {
         additionalFee = doubles[11];
         insuranceFee = doubles[12];
 
-        String[] strings = new String[20];
+        String[] strings = new String[21];
         mongoId = strings[0];
         origin = strings[1];
         destination = strings[2];
@@ -122,11 +124,13 @@ public class Cargo extends BaseObservable implements Parcelable {
         fixedItem = strings[17];
         cancelledRemarks = strings[18];
         device = strings[19];
+        unclaimedBy = strings[20];
 
         long[] longs = new long[2];
         parcel.readLongArray(longs);
         dropOffDate = new Date(longs[0]);
         if (longs[1] > 0) cancelledDate = new Date(longs[1]);
+        if (longs[2] > 0) unclaimedDate = new Date(longs[2]);
 
         senderName = parcel.readParcelable(Name.class.getClassLoader());
         receiverName = parcel.readParcelable(Name.class.getClassLoader());
@@ -151,6 +155,7 @@ public class Cargo extends BaseObservable implements Parcelable {
             if (object.has("_id")) mongoId = object.getString("_id");
             if (object.has("fixed")) fixed = object.getBoolean("fixed");
             if (object.has("d2d")) d2d = object.getBoolean("d2d");
+            if (object.has("unclaimed")) unclaimed = object.getBoolean("unclaimed");
 
             if (object.has("status")) status = object.getInt("status");
             if (object.has("shipment_status")) shipmentStatus = object.getInt("shipment_status");
@@ -192,6 +197,7 @@ public class Cargo extends BaseObservable implements Parcelable {
             if (object.has("cancelled_by")) cancelledBy = object.getString("cancelled_by");
             if (object.has("cancelled_remarks")) cancelledRemarks = object.getString("cancelled_remarks");
             if (object.has("device")) device = object.getString("device");
+            if (object.has("unclaimed_by")) unclaimedBy = object.getString("unclaimed_by");
 
             if (object.has("drop_off_date")) {
                 dropOffDate = DateTimeUtils.toDateUtc(object.getString("drop_off_date"));
@@ -199,6 +205,10 @@ public class Cargo extends BaseObservable implements Parcelable {
 
             if (object.has("cancelled_date")) {
                 cancelledDate = DateTimeUtils.toDateUtc(object.getString("cancelled_date"));
+            }
+
+            if (object.has("unclaimed_date")) {
+                unclaimedDate = DateTimeUtils.toDateUtc(object.getString("unclaimed_date"));
             }
 
             if (object.has("sender_name")) {
@@ -318,7 +328,7 @@ public class Cargo extends BaseObservable implements Parcelable {
     }
 
     public void writeToParcel(Parcel parcel, int flags) {
-        parcel.writeBooleanArray(new boolean[] { fixed, d2d });
+        parcel.writeBooleanArray(new boolean[] { fixed, d2d, unclaimed });
         parcel.writeIntArray(new int[] { id, status, shipmentStatus, packagesCount, type,
                 paxCount, minWeight, seriesNo, amountType });
         parcel.writeDoubleArray(new double[] { declaredValue, totalAmount, totalWeight, processingFee,
@@ -327,9 +337,10 @@ public class Cargo extends BaseObservable implements Parcelable {
         parcel.writeStringArray(new String[] { mongoId, origin, destination, description, linerName,
                 senderMobile, receiverMobile, referenceNumber, paymentType, paymentRemarks,
                 shippedBy, paymentQr, blNumber, discountRemarks, sellerCode, cancelledBy,
-                office, fixedItem, cancelledRemarks, device });
+                office, fixedItem, cancelledRemarks, device, unclaimedBy });
         parcel.writeLongArray(new long[] { dropOffDate.getTime(),
-            cancelledDate != null ? cancelledDate.getTime() : -1 });
+            cancelledDate != null ? cancelledDate.getTime() : -1,
+            unclaimedDate != null ? unclaimedDate.getTime() : -1 });
 
         parcel.writeParcelable(senderName, flags);
         parcel.writeParcelable(receiverName, flags);
@@ -343,6 +354,7 @@ public class Cargo extends BaseObservable implements Parcelable {
 
     public boolean isFixed() { return fixed; }
     public boolean isD2d() { return d2d; }
+    public boolean isUnclaimed() { return unclaimed; }
     public int getId() { return id; }
     public int getStatus() { return status; }
     public int getShipmentStatus() { return shipmentStatus; }
@@ -385,8 +397,10 @@ public class Cargo extends BaseObservable implements Parcelable {
     public String getCancelledBy() { return cancelledBy; }
     public String getCancelledRemarks() { return cancelledRemarks; }
     public String getDevice() { return device; }
+    public String getUnclaimedBy() { return unclaimedBy; }
     public Date getDropOffDate() { return dropOffDate; }
     public Date getCancelledDate() { return cancelledDate; }
+    public Date getUnclaimedDate() { return unclaimedDate; }
     public Name getSenderName() { return senderName; }
     public Name getReceiverName() { return receiverName; }
     public Trip getTrip() { return trip; }
